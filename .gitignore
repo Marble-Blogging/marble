@@ -24,3 +24,6 @@ examples/volumes/
 # IDE
 .idea/
 *.iml
+
+# Local TLS credentials
+/.keys/

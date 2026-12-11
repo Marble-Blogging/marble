@@ -1,0 +1,7 @@
+**
+!VERSION
+!shard.yml
+!src/**
+!configs/config.example.yaml
+!scripts/windows*
+!scripts/mingw.sh

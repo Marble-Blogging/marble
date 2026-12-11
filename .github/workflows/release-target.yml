@@ -1,0 +1,40 @@
+name: Release target
+
+on:
+  workflow_call:
+    inputs:
+      target:
+        required: true
+        type: string
+      runner:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ${{ inputs.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: crystal-lang/install-crystal@v1
+        with:
+          crystal: 1.21.0
+      - name: Use Homebrew OpenSSL
+        if: runner.os == 'macOS'
+        run: echo "$(brew --prefix openssl@3)/bin" >> "$GITHUB_PATH"
+      - run: make deps
+      - run: make test
+      - name: Build and verify archive
+        env:
+          TARGET: ${{ inputs.target }}
+        run: |
+          make "release_$TARGET"
+          bash spec/archive.sh "$TARGET"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: marble_${{ inputs.target }}
+          path: bin/release/*/marble_*_${{ inputs.target }}.tar.gz
+          if-no-files-found: error
+          compression-level: 0

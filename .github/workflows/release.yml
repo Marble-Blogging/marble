@@ -1,0 +1,29 @@
+name: release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64_linux
+            runner: ubuntu-24.04
+          - target: arm64_linux
+            runner: ubuntu-24.04-arm
+          - target: arm64_macos
+            runner: macos-15
+          - target: x86_64_windows
+            runner: ubuntu-24.04
+          - target: arm64_windows
+            runner: ubuntu-24.04
+    uses: ./.github/workflows/release-target.yml
+    with:
+      target: ${{ matrix.target }}
+      runner: ${{ matrix.runner }}

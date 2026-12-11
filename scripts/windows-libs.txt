@@ -1,0 +1,12 @@
+664b46f1534b09dfe771da534c1fab54e0056373621eb2f9f5ce249466234714 clang64/mingw-w64-clang-x86_64-gc-8.2.12-2-any.pkg.tar.zst
+8d16ca846553838f36ea4098dc543e0261bc248f77228d6765f3419a2dfd48da clang64/mingw-w64-clang-x86_64-libiconv-1.19.1-1-any.pkg.tar.zst
+e191d3c8c96d68278110eb6d61d6402aa72d4d347442bd3d9c84896aef84cd06 clang64/mingw-w64-clang-x86_64-libyaml-0.2.7-1-any.pkg.tar.zst
+fda337a4615730068922776c5cddd27d4adf2ccea36083bb631b4927b138b31b clang64/mingw-w64-clang-x86_64-openssl-4.1.1-2-any.pkg.tar.zst
+e85d1a750adace50e929b9fcd99f41b7bf6850b50f3a2eed52684233329c9826 clang64/mingw-w64-clang-x86_64-pcre2-10.49-2-any.pkg.tar.zst
+7aa94952f051c8fc18af1d0eb893f29935fba83fc9f1a5dc7714e77ad64dac0d clang64/mingw-w64-clang-x86_64-zlib-1.4-3-any.pkg.tar.zst
+1b30f1e82192ebdeebd47ada58dbc1d97eb7d0f26ec2c0fed533e8192baaf6ed clangarm64/mingw-w64-clang-aarch64-gc-8.2.12-2-any.pkg.tar.zst
+71091b7681d3e94820422793a8c23b612d52b1a858615d95acbb389cd3dd7206 clangarm64/mingw-w64-clang-aarch64-libiconv-1.19.1-1-any.pkg.tar.zst
+340a08494373b2e9c7408d4b1ddcc135b55c4c1bd76a6d70a8b79b7e3258cf43 clangarm64/mingw-w64-clang-aarch64-libyaml-0.2.7-1-any.pkg.tar.zst
+0650e4ff3a3b81bb8882abba95d5ef2bd88d4ff72993717a2dbd05fcd62f40ba clangarm64/mingw-w64-clang-aarch64-openssl-4.1.1-2-any.pkg.tar.zst
+aaf8c4ade10e86f702cf3e5844363826ebb4c548bef83529b40053cbc119c6c1 clangarm64/mingw-w64-clang-aarch64-pcre2-10.49-2-any.pkg.tar.zst
+8f4ec871cfa7d479916c66345fc661600ddace5d69933b615520b2b13e26bd25 clangarm64/mingw-w64-clang-aarch64-zlib-1.4-3-any.pkg.tar.zst
