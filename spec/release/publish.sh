@@ -12,7 +12,7 @@ export GITHUB_SHA=$(git rev-parse HEAD)
 export GITHUB_SERVER_URL=https://github.com
 export GITHUB_REPOSITORY=example/marble
 export GITHUB_OUTPUT=$PWD/output
-mkdir releases
+mkdir -p releases docs/tasks
 cat > gh <<'CLI'
 #!/usr/bin/env bash
 set -eu
@@ -76,21 +76,23 @@ expect_failure() {
 }
 
 echo 1.2.3 > VERSION
+export RELEASE_TAG=v1.2.3-build-004
+touch docs/tasks/1.2.30_500_OTHER_VERSION.md docs/tasks/1.2.3_9999_INVALID.md
+expect_failure draft 'No matching tasks'
+touch docs/tasks/1.2.3_001_FIRST.md docs/tasks/1.2.3_004_DIRECT_UPLOADS.md
 git -c tag.gpgSign=false tag v1.2.3-build-008
 git -c tag.gpgSign=false tag v1.2.3-build-099
 git -c tag.gpgSign=false tag v1.2.3-build-999-draft
 git -c tag.gpgSign=false tag v1.2.30-build-500
 bash "$publisher" draft
-grep -Fxq tag=v1.2.3-build-100 output
-export RELEASE_TAG=v1.2.3-build-100
+grep -Fxq "tag=$RELEASE_TAG" output
 diff -u - "releases/$RELEASE_TAG/notes" <<'EXPECTED'
 Current changes
 Tasks:
-- [Example](https://github.com/example/marble/blob/v1.2.3-build-100/docs/tasks/example.md)
+- [Example](https://github.com/example/marble/blob/v1.2.3-build-004/docs/tasks/example.md)
 EXPECTED
 
-bash "$publisher" draft
-grep -Fxq tag=v1.2.3-build-101 output
+expect_failure draft "already exists: $RELEASE_TAG"
 expect_failure publish 'failed verification'
 TARGET=arm64_windows expect_failure upload 'Missing or empty archive'
 
@@ -114,12 +116,17 @@ test ! -f "releases/$RELEASE_TAG/published"
 bash "$publisher" publish
 test -f "releases/$RELEASE_TAG/published"
 
+touch docs/tasks/1.2.3_008_EXISTING_TAG.md
+export RELEASE_TAG=v1.2.3-build-008
+expect_failure draft "already exists: $RELEASE_TAG"
 echo 1.2.4 > VERSION
+touch docs/tasks/1.2.4_001_NEW_VERSION.md
 bash "$publisher" draft
 export RELEASE_TAG=v1.2.4-build-001
 grep -Fxq "tag=$RELEASE_TAG" output
 grep -Fxq 'New version' "releases/$RELEASE_TAG/notes"
 echo 2.0.0 > VERSION
+touch docs/tasks/2.0.0_001_MISSING_NOTES.md
 expect_failure draft 'Missing or empty changelog'
 printf '## v2.0.0\n\n' >> CHANGELOG.md
 expect_failure draft 'Missing or empty changelog'

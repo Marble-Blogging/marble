@@ -8,25 +8,32 @@ version=$(cat VERSION)
 }
 
 targets=(x86_64_linux arm64_linux arm64_macos x86_64_windows arm64_windows)
-prefix="v$version-build-"
 
-next_tag() {
-  # Draft releases can reserve a number before the corresponding tag exists.
-  local tags releases
-  tags=$(git tag --list "$prefix*") || return 1
-  releases=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name') || return 1
-  printf '%s\n' "$tags" "$releases" | awk -v prefix="$prefix" '
-    index($0, prefix) == 1 {
-      number = substr($0, length(prefix) + 1)
-      if (number ~ /^[0-9]+$/ && number + 0 > highest) highest = number + 0
-    }
-    END { printf "%s%03d", prefix, highest + 1 }
-  '
+task_tag() {
+  local file task highest=000
+  for file in docs/tasks/"$version"_*.md; do
+    [[ -f $file ]] || continue
+    task=${file#"docs/tasks/${version}_"}
+    [[ $task =~ ^([0-9]{3})_[A-Z0-9]+(_[A-Z0-9]+)*\.md$ ]] || continue
+    if [[ ${BASH_REMATCH[1]} > $highest ]]; then
+      highest=${BASH_REMATCH[1]}
+    fi
+  done
+  if [[ $highest == 000 ]]; then
+    echo "No matching tasks for v$version" >&2
+    return 1
+  fi
+  echo "v$version-build-$highest"
 }
 
 create_draft() (
-  local tag notes base
-  tag=$(next_tag) || exit 1
+  local tag notes base releases
+  tag=$(task_tag)
+  releases=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name')
+  if git show-ref --verify --quiet "refs/tags/$tag" || grep -Fxq "$tag" <<< "$releases"; then
+    echo "Tag or release already exists: $tag" >&2
+    exit 1
+  fi
   notes=$(mktemp)
   trap 'rm -f "$notes"' EXIT
   base="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$tag"

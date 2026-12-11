@@ -31,7 +31,7 @@ describe "GitHub Actions" do
     steps = workflow("release-target")["jobs"]["build"]["steps"].as_a
     commands = steps.map { |step| step["run"]?.try(&.as_s) || step["uses"].as_s }
     commands.should_not contain("make test")
-    check = commands.index!(&.includes?("bash spec/archive.sh"))
+    check = commands.index!(&.includes?("bash spec/release/archive.sh"))
     commands.join.should_not contain("actions/upload-artifact")
     upload = commands.index!("bash scripts/publish_release.sh upload")
     check.should be < upload
