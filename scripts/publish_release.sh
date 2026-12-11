@@ -7,40 +7,73 @@ version=$(cat VERSION)
   exit 1
 }
 
-archives=()
-for target in x86_64_linux arm64_linux arm64_macos x86_64_windows arm64_windows; do
-  archive="archives/marble_${version}_$target.tar.gz"
-  [[ -s $archive ]] || { echo "Missing or empty archive: $archive" >&2; exit 1; }
-  archives+=("$archive")
-done
-
+targets=(x86_64_linux arm64_linux arm64_macos x86_64_windows arm64_windows)
 prefix="v$version-build-"
-tag=$(git tag --list "$prefix*" | awk -v prefix="$prefix" '
-  {
-    number = substr($0, length(prefix) + 1)
-    if (number ~ /^[0-9]+$/ && number + 0 > highest) highest = number + 0
-  }
-  END { printf "%s%03d", prefix, highest + 1 }
-')
 
-notes=$(mktemp)
-trap 'rm -f "$notes"' EXIT
-base="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$tag"
-awk -v heading="## v$version" -v base="$base" '
-  /^## / {
-    if (selected) exit
-    selected = ($0 == heading)
-    next
-  }
-  selected {
-    gsub(/\]\(docs\/tasks\//, "](" base "/docs/tasks/")
-    print
-  }
-' CHANGELOG.md > "$notes"
-grep -q '[^[:space:]]' "$notes" || {
-  echo "Missing or empty changelog for v$version" >&2
-  exit 1
+next_tag() {
+  # Draft releases can reserve a number before the corresponding tag exists.
+  local tags releases
+  tags=$(git tag --list "$prefix*") || return 1
+  releases=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].tag_name') || return 1
+  printf '%s\n' "$tags" "$releases" | awk -v prefix="$prefix" '
+    index($0, prefix) == 1 {
+      number = substr($0, length(prefix) + 1)
+      if (number ~ /^[0-9]+$/ && number + 0 > highest) highest = number + 0
+    }
+    END { printf "%s%03d", prefix, highest + 1 }
+  '
 }
 
-gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" \
-  --notes-file "$notes" "${archives[@]}"
+create_draft() (
+  local tag notes base
+  tag=$(next_tag) || exit 1
+  notes=$(mktemp)
+  trap 'rm -f "$notes"' EXIT
+  base="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$tag"
+  awk -v heading="## v$version" -v base="$base" '
+    /^## / {
+      if (selected) exit
+      selected = ($0 == heading)
+      next
+    }
+    selected {
+      gsub(/\]\(docs\/tasks\//, "](" base "/docs/tasks/")
+      print
+    }
+  ' CHANGELOG.md > "$notes"
+  grep -q '[^[:space:]]' "$notes" || {
+    echo "Missing or empty changelog for v$version" >&2
+    exit 1
+  }
+
+  gh release create "$tag" --draft --target "$GITHUB_SHA" --title "$tag" --notes-file "$notes"
+  echo "tag=$tag" >> "$GITHUB_OUTPUT"
+)
+
+upload_archive() {
+  local archive="bin/release/$version/marble_${version}_$TARGET.tar.gz"
+  [[ -s $archive ]] || { echo "Missing or empty archive: $archive" >&2; exit 1; }
+  gh release upload "$RELEASE_TAG" "$archive"
+}
+
+publish_draft() {
+  local expected
+  expected=$(printf "marble_${version}_%s.tar.gz\n" "${targets[@]}" | LC_ALL=C sort)
+  gh release view "$RELEASE_TAG" --json isDraft,targetCommitish,assets |
+    jq -e --arg sha "$GITHUB_SHA" --arg expected "$expected" '
+      .isDraft and .targetCommitish == $sha and
+      ([.assets[].name] | sort) == ($expected | split("\n")) and
+      all(.assets[]; .state == "uploaded" and .size > 0)
+    ' >/dev/null || {
+      echo "Draft commit or release assets failed verification" >&2
+      exit 1
+    }
+  gh release edit "$RELEASE_TAG" --draft=false
+}
+
+case "$1" in
+  draft) create_draft ;;
+  upload) upload_archive ;;
+  publish) publish_draft ;;
+  *) exit 2 ;;
+esac

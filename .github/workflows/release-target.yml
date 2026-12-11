@@ -3,6 +3,9 @@ name: Release target
 on:
   workflow_call:
     inputs:
+      tag:
+        required: true
+        type: string
       target:
         required: true
         type: string
@@ -11,13 +14,15 @@ on:
         type: string
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
     runs-on: ${{ inputs.runner }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: crystal-lang/install-crystal@v1
         with:
           crystal: 1.21.0
@@ -31,9 +36,9 @@ jobs:
         run: |
           make "release_$TARGET"
           bash spec/archive.sh "$TARGET"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: marble_${{ inputs.target }}
-          path: bin/release/*/marble_*_${{ inputs.target }}.tar.gz
-          if-no-files-found: error
-          compression-level: 0
+      - name: Upload archive to draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+          TARGET: ${{ inputs.target }}
+        run: bash scripts/publish_release.sh upload

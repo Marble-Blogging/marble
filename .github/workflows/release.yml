@@ -6,12 +6,36 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: marble-release
+  cancel-in-progress: false
+
 jobs:
   test:
     uses: ./.github/workflows/test.yml
 
-  release:
+  draft:
     needs: test
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.create.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Create draft release
+        id: create
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/publish_release.sh draft
+
+  release:
+    needs: draft
+    permissions:
+      contents: write
     name: ${{ matrix.target }}
     strategy:
       fail-fast: false
@@ -29,28 +53,21 @@ jobs:
             runner: ubuntu-24.04
     uses: ./.github/workflows/release-target.yml
     with:
+      tag: ${{ needs.draft.outputs.tag }}
       target: ${{ matrix.target }}
       runner: ${{ matrix.runner }}
 
   publish:
-    needs: release
+    needs: [draft, release]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
-    concurrency:
-      group: marble-release-publish
-      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
           persist-credentials: false
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: marble_*
-          path: archives
-          merge-multiple: true
-      - name: Publish GitHub release
+      - name: Verify assets and publish release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bash scripts/publish_release.sh
+          RELEASE_TAG: ${{ needs.draft.outputs.tag }}
+        run: bash scripts/publish_release.sh publish
