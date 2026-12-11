@@ -30,6 +30,7 @@ test:
 	@echo "Running specs..."
 	@crystal spec -v
 	@bash spec/release.sh
+	@bash spec/publish_release.sh
 
 RELEASE_TARGETS := release_x86_64_linux release_arm64_linux release_arm64_macos \
                    release_x86_64_windows release_arm64_windows

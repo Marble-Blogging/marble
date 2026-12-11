@@ -29,6 +29,13 @@
   - **Files Affected** — the paths of added, modified, or removed files and a brief explanation of each change.
 - Keep the document consistent with the implemented solution.
 
+### Changelog
+
+- Update `CHANGELOG.md` for every completed task. Keep `## Unreleased` first, followed by `## v$VERSION` sections in descending version order.
+- Summarize the changes in plain language under the corresponding version. Use Unreleased only for work without an assigned version and move it when the version is assigned.
+- Under `Tasks:`, add one bullet per task using `- [Task name](docs/tasks/$DOCUMENT.md)`. Link to the actual task document and avoid duplicate entries.
+- Keep the version section ready for publication. The release workflow uses its contents as the release notes.
+
 ## 4. Testing
 
 - Add or update unit and integration tests for every functional change.

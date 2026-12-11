@@ -32,4 +32,17 @@ describe "GitHub Actions" do
     upload = commands.index!(&.starts_with?("actions/upload-artifact@"))
     check.should be < upload
   end
+
+  it "publishes only after the release matrix succeeds" do
+    config = workflow("release")
+    config["permissions"]["contents"].as_s.should eq("read")
+    publish = config["jobs"]["publish"]
+    publish["needs"].as_s.should eq("release")
+    publish["if"]?.should be_nil
+    publish["permissions"]["contents"].as_s.should eq("write")
+    publish["concurrency"]["cancel-in-progress"].as_bool.should be_false
+    steps = publish["steps"].as_a
+    steps.first["with"]["fetch-depth"].as_i.should eq(0)
+    steps.last["run"].as_s.should eq("bash scripts/publish_release.sh")
+  end
 end
