@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">Marble</title>
+  <rect width="512" height="512" fill="#222222"/>
+
+  <path fill="#fafafa" d="M256 64 120 200 168 410 189 346 256 124 323 346 344 410 392 200Z"/>
+  <path fill="#d2d2d2" d="M256 64 392 200 288 230 256 124Z"/>
+  <path fill="#dedede" d="M120 200 224 230 189 346 168 410Z"/>
+  <path fill="#aeaeae" d="M392 200 288 230 323 346 344 410Z"/>
+  <path fill="#989898" d="M168 410 189 346 204 378Z"/>
+  <path fill="#808080" d="M344 410 323 346 308 378Z"/>
+
+  <path fill="#fafafa" d="M256 178 206 345 256 445 306 345Z"/>
+  <path fill="#bcbcbc" d="M256 178 306 345 256 314Z"/>
+  <path fill="#dedede" d="M256 314 306 345 256 445Z"/>
+  <path fill="#222222" d="M256 261 270 278 261 289V447H251V289L242 278Z"/>
+</svg>

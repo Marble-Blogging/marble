@@ -14,8 +14,12 @@ grep -q 'Invalid VERSION' "$temp/error"
 
 mkdir "$temp/package"
 bash scripts/package.sh "$temp/package"
+cmp assets/logo.svg "$temp/package/assets/logo.svg"
+cmp assets/logo.png "$temp/package/assets/logo.png"
 cd "$temp/package"
-test -s assets/favicon.ico
+for icon in "$OLDPWD"/spec/assets/*.png "$OLDPWD"/spec/assets/favicon.ico; do
+  cmp "$icon" "assets/${icon##*/}"
+done
 test -s configs/config.yaml
 if cmp -s configs/config.yaml configs/config.example.yaml; then exit 1; fi
 openssl verify -CAfile .keys/server.cert .keys/server.cert

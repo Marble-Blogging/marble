@@ -1,6 +1,10 @@
-# marble
+<p align="center">
+  <img src="assets/logo.svg" alt="Marble logo" width="160" height="160">
+</p>
 
-Blogging platform based on Crystal language stack
+<h1 align="center">Marble</h1>
+
+<p align="center">A Markdown blogging platform built with Crystal.</p>
 
 ## Contributors
 
