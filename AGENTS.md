@@ -24,6 +24,7 @@
 - Include these sections in every task document:
   - **Name** — the task or feature name.
   - **Description** — the requirements and purpose.
+  - **Plan** — record the approved execution plan before implementation, including the proposed solution, affected files, ordered steps, and testing strategy. Update it when the approved scope changes.
   - **Solution** — the implementation approach and decisions.
   - **Files Affected** — the paths of added, modified, or removed files and a brief explanation of each change.
 - Keep the document consistent with the implemented solution.

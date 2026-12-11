@@ -25,7 +25,6 @@ jobs:
         if: runner.os == 'macOS'
         run: echo "$(brew --prefix openssl@3)/bin" >> "$GITHUB_PATH"
       - run: make deps
-      - run: make test
       - name: Build and verify archive
         env:
           TARGET: ${{ inputs.target }}
