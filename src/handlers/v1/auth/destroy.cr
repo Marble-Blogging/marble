@@ -1,24 +1,17 @@
-require "../../../core/http/request_handler"
-require "../../../core/structs/service_info"
+require "../../../core/http/json_handler"
+require "../../service_info_aware"
 
 module Marble::Handlers::V1::Auth
   class Destroy
-    private alias Context = ::HTTP::Server::Context
-    private alias RequestHandler = Marble::Core::HTTP::RequestHandler
-    private alias ServiceInfo = Marble::Core::Structs::ServiceInfo
+    include Marble::Core::HTTP::JsonHandler
+    include Marble::Handlers::ServiceInfoAware
 
-    include RequestHandler
-
-    def initialize(@service_info : ServiceInfo)
-    end
-
-    def handle(ctx : Context)
-      ctx.response.content_type = "application/json"
+    def response(ctx : Context)
       {
-        "status"  => "ok",
-        "service" => @service_info.service,
-        "action"  => "destroy",
-      }.to_json
+        status:  "ok",
+        service: @service_info.service,
+        action:  "destroy",
+      }
     end
   end
 end

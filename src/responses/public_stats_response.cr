@@ -7,19 +7,15 @@ module Marble::Responses
     end
 
     def to_json(json : JSON::Builder) : Nil
-      json.object do
-        json.field "status", status
-        json.field "stats" do
-          json.object do
-            json.field "posts" do
-              json.object do
-                json.field "total", 0
-                json.field "published", 0
-              end
-            end
-          end
-        end
-      end
+      {
+        status: status,
+        stats:  {
+          posts: {
+            total:     0,
+            published: 0,
+          },
+        },
+      }.to_json(json)
     end
   end
 end

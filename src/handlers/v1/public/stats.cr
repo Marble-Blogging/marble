@@ -1,23 +1,18 @@
 require "../../../config/root"
-require "../../../core/http/request_handler"
+require "../../../core/http/json_handler"
 require "../../../responses/public_stats_response"
 
 module Marble::Handlers::V1::Public
   class Stats
-    private alias Context = ::HTTP::Server::Context
-    private alias Config = Marble::Config::Root
-    private alias RequestHandler = Marble::Core::HTTP::RequestHandler
-    private alias ServiceInfo = Marble::Core::Structs::ServiceInfo
+    include Marble::Core::HTTP::JsonHandler
+
     private alias PublicStatsResponse = Marble::Responses::PublicStatsResponse
 
-    include RequestHandler
-
-    def initialize(@config : Config)
+    def initialize(@config : Marble::Config::Root)
     end
 
-    def handle(ctx : Context)
-      ctx.response.content_type = "application/json"
-      PublicStatsResponse.new.to_json
+    def response(ctx : Context)
+      PublicStatsResponse.new
     end
   end
 end

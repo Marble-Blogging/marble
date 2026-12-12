@@ -1,20 +1,13 @@
-require "../core/http/request_handler"
-require "../core/structs/service_info"
+require "../core/http/json_handler"
+require "./service_info_aware"
 
 module Marble::Handlers
   class Health
-    private alias Context = ::HTTP::Server::Context
-    private alias RequestHandler = Marble::Core::HTTP::RequestHandler
-    private alias ServiceInfo = Marble::Core::Structs::ServiceInfo
+    include Marble::Core::HTTP::JsonHandler
+    include Marble::Handlers::ServiceInfoAware
 
-    include RequestHandler
-
-    def initialize(@service_info : ServiceInfo)
-    end
-
-    def handle(ctx : Context)
-      ctx.response.content_type = "application/json"
-      @service_info.to_json
+    def response(ctx : Context)
+      @service_info
     end
   end
 end
